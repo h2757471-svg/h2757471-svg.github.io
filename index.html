@@ -6,7 +6,7 @@
 <title>Практика — журнал руководителя</title>
 <meta name="claude:search" content="Веб-приложение руководителя практики: общий календарь посещаемости студентов за всю практику, несколько практик, больничные, статистика и отчёт. Похоже на электронный журнал МЭШ, но строже. Квадратные кнопки, минималистичный дизайн, данные хранятся в браузере.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>
+<style id="app-css">
 :root{--bg:#F4F4F2;--sf:#fff;--ink:#0A0A0A;--mu:#6E7279;--ln:#DCDDDF;--p:#1F7A4D;--l:#C0841A;--s:#2F6FB0;--a:#C0392B;--inv:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F10;--sf:#171819;--ink:#F2F3F4;--mu:#9A9FA6;--ln:#2C2E31;--p:#3FA877;--l:#D9A441;--s:#5E9AE0;--a:#E0604F;--inv:#0A0A0A}}
 :root[data-theme="dark"]{--bg:#0E0F10;--sf:#171819;--ink:#F2F3F4;--mu:#9A9FA6;--ln:#2C2E31;--p:#3FA877;--l:#D9A441;--s:#5E9AE0;--a:#E0604F;--inv:#0A0A0A}
@@ -237,7 +237,40 @@ table:not(.g) td{padding:13px 14px}
 .modal{border-top:4px solid var(--ink)}
 .modal h3{font-size:22px;letter-spacing:-.02em}
 @media (max-width:860px){nav button{border-bottom:0}.eb{margin-bottom:10px}}
+#ai{position:fixed;right:24px;bottom:24px;z-index:15}
+.aib{display:flex;align-items:center;gap:10px;height:44px;padding:0 18px;background:var(--ink);color:var(--inv);border:1px solid var(--ink);cursor:pointer;font-weight:500;border-radius:0;transition:background .12s,color .12s,transform .08s}
+.aib::before{content:"";width:10px;height:10px;background:var(--ac)}
+.aib:hover{background:var(--ac);border-color:var(--ac);color:#fff}
+.aib:hover::before{background:#fff}
+.aib:active{transform:translateY(1px)}
+.aip{position:absolute;right:0;bottom:56px;width:396px;height:min(580px,calc(100vh - 120px));background:var(--sf);border:1px solid var(--ink);border-top:4px solid var(--ink);display:flex;flex-direction:column;box-shadow:6px 6px 0 rgba(0,0,0,.12);animation:pop .16s ease-out}
+.aip[hidden]{display:none}
+.aip header{display:flex;align-items:baseline;gap:10px;padding:14px 8px 12px 16px;border-bottom:1px solid var(--ln)}
+.aip header b{font-size:17px;letter-spacing:-.01em}
+.aip header span{flex:1;font:400 11px/1.3 'IBM Plex Mono',ui-monospace,monospace;color:var(--mu)}
+.aip .x{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;width:34px;height:34px;align-self:center;border-radius:0}
+.aip .x:hover{color:var(--ac)}
+.aim{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bu,.ba{max-width:90%;padding:10px 12px;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.45}
+.bu{align-self:flex-end;background:var(--ink);color:var(--inv)}
+.ba{align-self:flex-start;border:1px solid var(--ln);background:var(--sf)}
+.ba.bad{border-color:var(--a);color:var(--a)}
+.act{align-self:flex-start;font:400 12px/1.4 'IBM Plex Mono',ui-monospace,monospace;color:var(--mu);border-left:3px solid var(--p);padding:2px 0 2px 10px}
+.th::after{content:"";display:inline-block;width:8px;height:8px;background:var(--ac);margin-left:8px;animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:0}}
+.ut{align-self:flex-start;height:34px;padding:0 12px;font-size:13px}
+.aih{color:var(--mu);font-size:14px;line-height:1.5}
+.aic{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px}
+.aic button{border:1px solid var(--ln);background:var(--sf);padding:7px 10px;cursor:pointer;font-size:13px;border-radius:0;text-align:left;transition:border-color .12s,color .12s}
+.aic button:hover{border-color:var(--ac);color:var(--ac)}
+.aic[hidden]{display:none}
+.aif{display:flex;gap:8px;padding:12px;border-top:1px solid var(--ln)}
+.aif textarea{flex:1;min-width:0;resize:none;height:40px;max-height:96px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:9px 12px;font:inherit;border-radius:0}
+.aif textarea:focus{border-color:var(--ac);outline:none}
+@media (max-width:860px){#ai{right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}.aip{position:fixed;left:0;right:0;bottom:0;width:100%;height:84vh;border-width:1px 0 0;border-top:4px solid var(--ink);box-shadow:none;animation:sheet .22s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}.aif textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.ba{white-space:pre-line}
+#aiset[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -250,7 +283,8 @@ table:not(.g) td{padding:13px 14px}
 <span class="sy fx"></span>
 <main id="main"></main>
 <div id="layer"></div>
-<script>
+<div id="ai"></div>
+<script id="app-js">
 const K='praktika-v2';
 const ST={p:['Был','--p','+'],l:['Опоздал','--l','о'],s:['Больничный','--s','б'],a:['Не был','--a','н']};
 const TABS=[['cal','Календарь'],['stu','Студенты'],['stats','Статистика'],['rep','Отчёт'],['set','Настройки']];
@@ -277,6 +311,7 @@ function seed(){
   return{pr:[A,B],cur:'p1',students,marks:{p1:M}};
 }
 function loadLocal(){
+  if(EM){try{const r=localStorage.getItem('praktika-file-'+EM.id);return r?JSON.parse(r):EM.S}catch(e){return EM.S}}
   try{const r=localStorage.getItem(K);if(r)return JSON.parse(r);
     const o=localStorage.getItem('praktika-v1');
     if(o){const v=JSON.parse(o),p=v.practice;for(const d in v.marks)for(const i in v.marks[d])if(v.marks[d][i].s=='e')v.marks[d][i].s='s';
@@ -284,7 +319,9 @@ function loadLocal(){
   }catch(e){}
   return null;
 }
-function saveLocal(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const EM=(()=>{try{const e=document.getElementById('embedded');return e?JSON.parse(e.textContent):null}catch(x){return null}})();
+let DL=null,chat=[],chatOpen=false;
+function saveLocal(){try{localStorage.setItem(EM?'praktika-file-'+EM.id:K,JSON.stringify(S))}catch(e){}}
 function save(){if(!DB)saveLocal()}
 function lsCur(){try{localStorage.setItem('praktika-cur',S.cur)}catch(e){}}
 let S={pr:[],cur:null,students:[],marks:{}},view='cal',q='',showWE=false,first=true,rf={},DB=null,mode='load',pend=0,sync='load';
@@ -410,7 +447,7 @@ function set(){
   <div class="row" style="margin-top:20px"><button class="btn solid" data-a="savesettings">Сохранить</button></div></div>
   <h2>Практики</h2><div class="row"><button class="btn" data-a="newpr">Добавить практику</button><button class="btn danger" data-a="delpr">Удалить эту практику</button></div>
   <h2>Данные</h2><div class="row"><button class="btn danger" data-a="demo">Заменить всё демо-данными</button><button class="btn danger" data-a="wipe">Удалить студентов и отметки</button></div>
-  <div class="legend">Опасные действия подтверждаются вторым нажатием. ${mode=='cloud'?'Данные хранятся в облаке и синхронизируются между телефоном и компьютером: откройте эту же ссылку, войдя в тот же аккаунт Claude.':'Облако недоступно, данные лежат только в этом браузере. Откройте ссылку, войдя в аккаунт Claude.'}</div>`;
+  <div class="legend">Опасные действия подтверждаются вторым нажатием. ${mode=='cloud'?'Данные хранятся в облаке и синхронизируются между телефоном и компьютером: откройте эту же ссылку, войдя в тот же аккаунт Claude.':EM?'Это автономный файл: данные хранятся в нём и в браузере. Чтобы перенести их на другое устройство, сохраните файл заново.':'Облако недоступно, данные лежат только в этом браузере. Откройте ссылку, войдя в аккаунт Claude.'}</div>`;
 }
 VIEWS.set=set;
 
@@ -462,6 +499,20 @@ const A={
   },
   demo:e=>arm(e,()=>loadDemo()),
   demo2:()=>loadDemo(),
+  aiopen:()=>{chatOpen=!chatOpen;const p=$('.aip');if(p){p.hidden=!chatOpen;if(chatOpen){aiMsgs();setTimeout(()=>{const t=$('#ait');t&&t.focus()},60)}}},
+  aiclose:()=>{chatOpen=false;const p=$('.aip');if(p)p.hidden=true},
+  aisend:()=>aiSend(),
+  aichip:e=>aiSend(e.dataset.t),
+  aiset:()=>{const e=$('#aiset');e.hidden=!e.hidden},
+  aisave:()=>aiSaveKey(),
+  aiundo:e=>{
+    if(AIB)return;
+    const m=chat[+e.dataset.i];if(!m||!m.undo)return;
+    const old=JSON.parse(m.undo.snap),cur=(S.cur=m.undo.pid,ms()),ds=new Set([...Object.keys(old),...Object.keys(cur)]);
+    S.marks[S.cur]=old;ds.forEach(d=>wDay(S.cur,d));
+    m.undo.added.forEach(id=>{S.students=S.students.filter(s=>s.id!=id);dSt(id)});
+    m.undo=null;m.undone=true;render();aiMsgs();
+  },
   fresh:()=>{demo=false;S={pr:[],cur:null,students:[],marks:{}};lastCur=null;resetRf();if(!DB)saveLocal();render()},
   import:()=>{const l=loadLocal();if(!l){toast('На этом устройстве данных нет');return}bulk(()=>upload(l)).then(()=>toast('Данные перенесены'))},
   wipe:e=>arm(e,()=>{if(!DB){S.students=[];S.marks={};saveLocal();render();return}bulk(()=>delAll(['mk','st']))}),
@@ -473,6 +524,7 @@ document.addEventListener('input',ev=>{
   const t=ev.target;
   if(t.dataset.note){const m=(ms()[t.dataset.d]||{})[t.dataset.note];if(m){m.n=t.value;wDayLater(S.cur,t.dataset.d)}}
   else if(t.id==='q'){q=t.value;render()}
+  else if(t.id==='ait'){t.style.height='auto';t.style.height=Math.min(96,t.scrollHeight)+'px'}
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;
@@ -483,11 +535,14 @@ document.addEventListener('change',ev=>{
   else if(t.id==='rt'){rf.to=t.value;render()}
   else if(t.id==='rg'){rf.group=t.value;render()}
 });
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#layer').innerHTML)closeM()});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.target.id==='ait'){ev.preventDefault();aiSend();return}
+  if(ev.key==='Escape'){if($('#layer').innerHTML)closeM();else if(chatOpen)A.aiclose()}
+});
 /* ---------- cloud sync ---------- */
 const R={pr:[],st:[],mk:[]},got={},T={},COL={pr:'practices',st:'students',mk:'marks'};
 let busy=false,tm,lastCur=null,demo=false,Q=Promise.resolve();
-function setSync(s){sync=s;const t={load:'Подключение…',ok:'Синхронизировано',saving:'Сохранение…',off:'Нет связи',local:'Только это устройство'}[s];document.querySelectorAll('.sy').forEach(e=>{e.dataset.s=s;e.textContent=t})}
+function setSync(s){sync=s;const t={load:'Подключение…',ok:'Синхронизировано',saving:'Сохранение…',off:'Нет связи',local:EM?'Автономный файл':'Только это устройство'}[s];document.querySelectorAll('.sy').forEach(e=>{e.dataset.s=s;e.textContent=t})}
 function W(fn){
   if(!DB){demo=false;saveLocal();return Promise.resolve()}
   pend++;setSync('saving');
@@ -536,8 +591,266 @@ function sub(k){
     build();render();
   },()=>setSync('off'));
 }
+function buildHtml(){
+  const as=document.querySelector('aside').cloneNode(true);
+  as.querySelector('#nav').innerHTML='';as.querySelector('#cp').innerHTML='';as.querySelector('#tdy').textContent='';
+  as.querySelectorAll('.sy').forEach(e=>{e.textContent='';e.removeAttribute('data-s')});
+  const data=JSON.stringify({id:'x'+Date.now(),at:new Date().toISOString(),S}).replace(/</g,String.fromCharCode(92)+'u003c');
+  const css=document.getElementById('app-css').textContent,js=document.getElementById('app-js').textContent,op='<'+'script',cl='</'+'script>';
+  return '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>'+esc(document.title)+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><style id="app-css">'+css+'</style></head><body>'+as.outerHTML+'<span class="sy fx"></span><main id="main"></main><div id="layer"></div>'+op+' type="application/json" id="embedded">'+data+cl+op+' id="app-js">'+js+cl+'</body></html>';
+}
+function exportFile(){
+  if(mode!=='local'&&!DL){toast('Сохранение файла пока недоступно, попробуйте через пару секунд');return}
+  let html;try{html=buildHtml()}catch(e){toast('Не удалось собрать файл');return}
+  const name='praktika-'+iso(new Date())+'.html';
+  if(DL){DL.save({filename:name,data:html}).then(()=>toast('Файл сохранён'),e=>{if(!e||e.code!=='declined')toast('Не удалось сохранить файл')});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Файл сохраняется…');
+}
+function sres(q){
+  const L=cs();q=String(q||'').trim().toLowerCase();
+  let m=L.filter(s=>s.id.toLowerCase()==q||s.name.toLowerCase()==q);
+  if(!m.length&&q)m=L.filter(s=>q.split(' ').every(w=>s.name.toLowerCase().includes(w)));
+  if(m.length==1)return m[0];
+  throw new Error(m.length?'Неоднозначно, подходят: '+m.map(s=>s.name+' ('+s.id+')').join(', '):'Студент не найден на этой практике: '+q);
+}
+function dOK(d){
+  d=String(d);const p=P();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||iso(parse(d))!==d)throw new Error('Неверная дата: '+d);
+  if(d<p.start||d>p.end)throw new Error('Дата вне практики ('+p.start+' — '+p.end+'): '+d);
+  return d;
+}
+function vOK(v){v=String(v);if(!(v in ST)&&v!=='clear')throw new Error('Неверный статус: '+v);return v}
+function setCell(s,d,v,n){
+  const M=ms();
+  if(v=='clear'){if(M[d]&&M[d][s.id]){delete M[d][s.id];if(!Object.keys(M[d]).length)delete M[d]}return}
+  const o=(M[d]||{})[s.id];(M[d]=M[d]||{})[s.id]={s:v,n:n!=null?String(n):(o?o.n:'')};
+}
+function tools(a){
+  const log=t=>a.acts.push(t),done=ds=>{ds.forEach(d=>wDay(S.cur,d));render();aiMsgs()};
+  const sn=v=>v=='clear'?'отметка снята':ST[v][0].toLowerCase();
+  const rg=(f,t)=>fmt(f,{day:'numeric',month:'short'})+(f==t?'':' — '+fmt(t,{day:'numeric',month:'short'}));
+  const SS={type:'string',enum:['p','l','s','a','clear'],description:'p был, l опоздал, s больничный, a не был, clear снять'};
+  return [
+  {name:'get_report',description:'Только чтение. Посещаемость текущей практики по студентам за период (по умолчанию вся практика): счётчики p/l/s/a и процент. Если указан student или период не длиннее 7 дней, добавляет отметки по дням.',inputSchema:{type:'object',properties:{from:{type:'string',description:'ГГГГ-ММ-ДД'},to:{type:'string',description:'ГГГГ-ММ-ДД'},student:{type:'string',description:'id студента'}}},
+   execute:i=>{
+    const p=P(),f=i.from?String(i.from):p.start,t=i.to?String(i.to):p.end,L=i.student?[sres(i.student)]:cs(),wd=!!i.student||(parse(t)-parse(f))/864e5<=7,M=ms();
+    return L.map(s=>{const r=stat(s.id,f,t),o={id:s.id,name:s.name,group:s.group,p:r.p,l:r.l,s:r.s,a:r.a,rate:r.rate};
+      if(wd){o.days={};for(const d in M)if(d>=f&&d<=t&&M[d][s.id])o.days[d]=M[d][s.id].s+(M[d][s.id].n?' ('+M[d][s.id].n+')':'')}
+      return o});
+   }},
+  {name:'set_marks',description:'Поставить или снять отметки списком. Возвращает число применённых и список ошибок.',inputSchema:{type:'object',properties:{marks:{type:'array',items:{type:'object',properties:{student:{type:'string',description:'id студента'},date:{type:'string',description:'ГГГГ-ММ-ДД'},status:SS,note:{type:'string'}},required:['student','date','status']}}},required:['marks']},
+   execute:i=>{
+    const ds=new Set(),er=[];let n=0;
+    (Array.isArray(i.marks)?i.marks:[]).slice(0,300).forEach(m=>{try{const s=sres(m.student),d=dOK(m.date),v=vOK(m.status);setCell(s,d,v,m.note);ds.add(d);n++}catch(e){er.push(e.message)}});
+    done(ds);if(n)log('Отметок изменено: '+n);return{applied:n,errors:er};
+   }},
+  {name:'set_range',description:'Поставить один статус одному студенту на период дат (например больничный с 14 по 16 декабря). По умолчанию выходные пропускаются.',inputSchema:{type:'object',properties:{student:{type:'string',description:'id студента'},from:{type:'string'},to:{type:'string'},status:SS,note:{type:'string'},skip_weekends:{type:'boolean'}},required:['student','from','status']},
+   execute:i=>{
+    const s=sres(i.student),v=vOK(i.status),f=dOK(i.from),t=dOK(i.to||i.from),sk=i.skip_weekends!==false,ds=[];
+    if(t<f)throw new Error('Конец периода раньше начала');
+    for(let d=parse(f);iso(d)<=t;d.setDate(d.getDate()+1)){const w=d.getDay();if(sk&&(!w||w==6))continue;setCell(s,iso(d),v,i.note);ds.push(iso(d))}
+    done(ds);log(s.name+': '+sn(v)+', '+rg(f,t)+' ('+ds.length+' дн.)');return{student:s.name,days:ds.length};
+   }},
+  {name:'mark_day',description:'Поставить один статус всем студентам практики на один день. По умолчанию не трогает уже отмеченных (only_unmarked). except — список id, которых пропустить.',inputSchema:{type:'object',properties:{date:{type:'string'},status:SS,only_unmarked:{type:'boolean'},except:{type:'array',items:{type:'string'}}},required:['date','status']},
+   execute:i=>{
+    const d=dOK(i.date),v=vOK(i.status),M=ms(),ou=i.only_unmarked!==false,ex=new Set([].concat(i.except||[]).map(String));let n=0;
+    cs().forEach(s=>{if(ex.has(s.id)||(ou&&M[d]&&M[d][s.id]))return;setCell(s,d,v);n++});
+    done([d]);log(fmt(d,{day:'numeric',month:'short'})+': '+sn(v)+', студентов: '+n);return{applied:n};
+   }},
+  {name:'add_student',description:'Добавить нового студента на текущую практику. Возвращает его id.',inputSchema:{type:'object',properties:{name:{type:'string'},group:{type:'string'},org:{type:'string',description:'организация практики'}},required:['name']},
+   execute:i=>{
+    const name=String(i.name||'').trim();if(!name)throw new Error('Нужно имя');
+    const s={id:'u'+Date.now()+Math.floor(Math.random()*1000),name,group:String(i.group||'').trim(),phone:'',pr:{[S.cur]:String(i.org||'').trim()}};
+    S.students.push(s);S.students.sort((x,y)=>x.name.localeCompare(y.name,'ru'));a.added.push(s.id);wSt(s);render();log('Добавлен студент: '+name);aiMsgs();return{id:s.id};
+   }}];
+}
+function ctx(){
+  const p=P(),td=iso(new Date()),nd=[];
+  for(let k=-7;k<=7;k++){const d=new Date();d.setDate(d.getDate()+k);const x=iso(d);nd.push(x+' '+fmt(x,{weekday:'short'}))}
+  return `Ты встроенный ассистент руководителя практики. Меняй журнал только через инструменты и только то, о чём просит руководитель. Статусы: p — был, l — опоздал, s — больничный, a — не был, clear — снять отметку. Даты передавай как ГГГГ-ММ-ДД, студентов указывай по id. Если непонятно кто, когда или какой статус, задай один короткий вопрос и ничего не меняй. Для вопросов о посещаемости сначала вызови get_report, не выдумывай цифры. После действий коротко по-русски скажи, что сделано.
+Сегодня: ${td}. Календарь: ${nd.join(', ')}.
+Практика «${p.name}»: ${p.start} — ${p.end}, порог допуска ${p.th}%.
+Студенты (id | ФИО | группа):
+${cs().map(s=>s.id+' | '+s.name+' | '+s.group).join('\n')}`;
+}
+/* ---------- ИИ-модель через OpenRouter; без ключа работают простые команды ---------- */
+const AIURL='https://openrouter.ai/api/v1/chat/completions';
+const aiGet=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+let AIKEY=aiGet('praktika-ai-key',''),AIMODEL=aiGet('praktika-ai-model','openrouter/free'),AIB=false,ctl=null;
+const AIHTTP={401:'Ключ не подошёл. Проверьте его в настройках ИИ.',402:'На счёте OpenRouter нет средств для этой модели.',429:'Лимит запросов исчерпан. Подождите или смените модель.'};
+async function aiLLM(a,hist){
+  const T=tools(a),spec=T.map(x=>({type:'function',function:{name:x.name,description:x.description,parameters:x.inputSchema}}));
+  const msgs=[{role:'system',content:ctx()},...hist];
+  for(let step=0;step<6;step++){
+    const r=await fetch(AIURL,{method:'POST',signal:ctl.signal,headers:{Authorization:'Bearer '+AIKEY,'Content-Type':'application/json'},body:JSON.stringify({model:AIMODEL,messages:msgs,tools:spec,temperature:.2})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.error)throw new Error(AIHTTP[r.status]||'Сервис ИИ ответил ошибкой: '+((j.error&&j.error.message)||r.status));
+    const m=j.choices&&j.choices[0]&&j.choices[0].message;
+    if(!m)throw new Error('Модель вернула пустой ответ. Повторите.');
+    if(!m.tool_calls||!m.tool_calls.length){if(!m.content)throw new Error('Модель вернула пустой ответ. Повторите.');return m.content.replace(/\*\*/g,'')}
+    msgs.push(m);
+    for(const c of m.tool_calls){
+      let out;
+      try{const t=T.find(x=>x.name==c.function.name);if(!t)throw new Error('Нет такого инструмента');out=t.execute(JSON.parse(c.function.arguments||'{}'))}
+      catch(e){out={error:e.message}}
+      msgs.push({role:'tool',tool_call_id:c.id,content:JSON.stringify(out)});
+    }
+  }
+  return 'Остановился: слишком много шагов. Проверьте изменения.';
+}
+async function aiSend(t){
+  if(AIB){ctl.abort();return}
+  if(!AIKEY)return aiRules(t);
+  const ta=$('#ait');t=String(t!=null?t:(ta?ta.value:'')).trim();if(!t)return;
+  if(!S.pr.length){toast('Сначала создайте практику');return}
+  if(ta){ta.value='';ta.style.height='auto'}
+  chat.forEach(m=>{m.undo=null});chat.push({role:'user',content:t});
+  const hist=chat.filter(m=>m.content).slice(-12).map(m=>({role:m.role,content:m.content}));
+  const a={role:'assistant',content:'',acts:[],added:[]},snap=JSON.stringify(ms()),pid=S.cur;chat.push(a);
+  AIB=true;ctl=new AbortController();aiMsgs();
+  try{a.content=await aiLLM(a,hist)}
+  catch(e){a.err=e.name=='AbortError'?'Остановлено.':e instanceof TypeError?'Нет связи с сервисом ИИ. Проверьте интернет или VPN.':e.message}
+  AIB=false;if(a.acts.length||a.added.length)a.undo={snap,added:a.added,pid};
+  aiMsgs();
+}
+function aiSaveKey(){
+  AIKEY=$('#aikey').value.trim();AIMODEL=$('#aimodel').value.trim()||'openrouter/free';
+  try{localStorage.setItem('praktika-ai-key',AIKEY);localStorage.setItem('praktika-ai-model',AIMODEL)}catch(e){}
+  $('#aiset').hidden=true;toast(AIKEY?'ИИ подключён':'ИИ отключён, работают простые команды');
+}
+function aiUI(){
+  const h=$('#ai');if(!h)return;
+  h.innerHTML=`<button class="aib" data-a="aiopen">Ассистент</button><section class="aip" ${chatOpen?'':'hidden'} role="dialog" aria-label="Ассистент"><header><b>Ассистент</b><span>ставит отметки и считает посещаемость по вашей просьбе</span><button class="btn" data-a="aiset">Настроить ИИ</button><button class="x" data-a="aiclose" aria-label="Закрыть">×</button></header><div id="aiset" hidden style="padding:12px;display:grid;gap:8px;border-bottom:1px solid var(--ln)"><label>Ключ OpenRouter (openrouter.ai/keys)<input id="aikey" type="password" value="${esc(AIKEY)}" style="width:100%"></label><label>Модель<input id="aimodel" value="${esc(AIMODEL)}" style="width:100%"></label><small>С ключом сообщения и ФИО студентов уходят в OpenRouter и провайдеру модели.</small><button class="btn solid" data-a="aisave">Сохранить</button></div><div class="aim" id="aim"></div><div class="aic" id="aic">${AISUG.map(t=>`<button data-a="aichip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="aif"><textarea id="ait" rows="1" placeholder="Например: Илья болел с 14 по 16 декабря"></textarea><button class="btn solid" id="aisend" data-a="aisend">Отправить</button></div></section>`;
+  aiMsgs();
+}
+function aiMsgs(){
+  const m=$('#aim');if(!m)return;
+  $('#aic').hidden=chat.length>0;$('#aisend').textContent=AIB?'Стоп':'Отправить';
+  m.innerHTML=(chat.length?'':'<div class="aih">Я вижу студентов выбранной практики и могу менять отметки: за день, за период, всем сразу. Могу и просто ответить, кто сколько пропустил.</div>')+chat.map((x,i)=>x.role=='user'?`<div class="bu">${esc(x.content)}</div>`:
+   x.acts.map(t=>`<div class="act">${esc(t)}</div>`).join('')+
+   (x.content?`<div class="ba">${esc(x.content)}</div>`:(AIB&&i==chat.length-1&&!x.err?'<div class="ba th">Думаю</div>':''))+
+   (x.err?`<div class="ba bad">${esc(x.err)}</div>`:'')+
+   (x.undo?`<button class="btn ut" data-a="aiundo" data-i="${i}">Отменить изменения</button>`:'')+(x.undone?'<div class="act">Изменения отменены</div>':'')).join('');
+  m.scrollTop=m.scrollHeight;
+}
+/* ---------- Ассистент (работает в самом файле, без внешних сервисов) ---------- */
+const AISUG=['Отметь всех сегодня как «был»','Кто ниже порога?','Кто не отмечен сегодня?','Что ты умеешь?'];
+const AIHELP='Примеры:\n• Макаров болел с 14 по 16 декабря\n• Вчера все были, кроме Белова и Орлова\n• Серова опоздала в понедельник\n• Сними отметку у Фроловой за 15.12\n• Кто не был вчера? Кто ниже порога?\n• Статистика Новикова за эту неделю\n• Добавь студента Иван Петров, группа ИС-31';
+const AIMON=['янв','фев','мар','апр','ма[йяе]','июн','июл','авг','сен','окт','ноя','дек'];
+const AIWD=['воскресен','понедельник','вторник','сред','четверг','пятниц','суббот'];
+const AIOK=/^(и|а|у|в|во|на|за|с|со|по|к|до|как|что|он|она|они|его|ее|был[аи]?|быть|все[хм]?|всем|студент\S*|групп\S*|кроме|отмет\S*|постав\S*|сдела\S*|запиши\S*|пожалуйста|сегодня|день|дня|дней|число|период|весь|всю|практик\S*|мне|еще|тоже|это|статус\S*|перезапиши\S*|включая|отмеченн\S*|покажи|скажи|сколько|кто|какая|какой|посещаемост\S*|статистик\S*|отчет\S*|пропуск\S*|пропустил\S*|ниже|порог\S*|допуск\S*|отмечен\S*|список|у|по)$/;
+let aiWait='';
+const aiNorm=t=>t.toLowerCase().replace(/ё/g,'е').replace(/[«»"!?]/g,' ').trim();
+const aiStem=w=>{const s=w.replace(/(ого|ому|ыми|ым|ой|ей|ою|ая|ую|ий|ый|ья|ье|ью|а|я|у|ю|е|ы|и|ь|й)$/,'');return s.length>=3?s:w};
+function aiDates(t){
+  const p=P(),now=new Date(),list=[];
+  const add=d=>{list.push(d);return ' @'+(list.length-1)+' '};
+  const rel=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+  const mk=(d,m)=>{let r;for(const y of [+p.start.slice(0,4),+p.end.slice(0,4),now.getFullYear()]){r=y+'-'+pad(m)+'-'+pad(d);if(r>=p.start&&r<=p.end)break}
+    if(iso(parse(r))!==r)throw new Error('Такой даты нет: '+d+'.'+pad(m));return r};
+  const mon=w=>AIMON.findIndex(m=>new RegExp('^'+m).test(w))+1;
+  const week=(off,end)=>{const a=-((now.getDay()+6)%7)+off;return ' с '+add(rel(a))+' по '+add(rel(end==null?0:a+end))};
+  t=t.replace(/(на|за) прошл\S+ недел\S+/g,()=>week(-7,4))
+   .replace(/(на|за) (эт\S+ )?недел\S+/g,()=>week(0))
+   .replace(/позавчера/g,()=>add(rel(-2))).replace(/вчера/g,()=>add(rel(-1))).replace(/сегодня/g,()=>add(rel(0)))
+   .replace(/(\d{1,2})[.\/](\d{1,2})([.\/]\d{2,4})?/g,(_,d,m)=>add(mk(+d,+m)));
+  const M='(янв|фев|мар|апр|ма[йяе]|июн|июл|авг|сен|окт|ноя|дек)[а-я]*';
+  t=t.replace(new RegExp('((?:\\d{1,2}(?:-?го)?\\s*(?:,|и|по|-|—)\\s*)*\\d{1,2}(?:-?го)?)\\s+'+M,'g'),(_,ds,m)=>ds.replace(/(\d{1,2})(-?го)?/g,(x,d)=>add(mk(+d,mon(m)))).replace(/[-—]/g,' по '));
+  AIWD.forEach((w,i)=>{t=t.replace(new RegExp(w+'[а-я]*','g'),()=>add(rel(-((now.getDay()-i+7)%7))))});
+  let range=null;const r=t.match(/@(\d+)\s*(?:по|-|—|до)\s*@(\d+)/);
+  if(r)range=[list[r[1]],list[r[2]]];else if(/(^|\s)с\s+@0/.test(t)&&list.length==1)range=[list[0],rel(0)];
+  return{t:t.replace(/@\d+/g,' '),list:[...new Set(list)],range};
+}
+function aiParse(src){
+  let note='';src=src.replace(/(?:примечание|комментарий|причина)\s*:?\s*(.+)$/i,(_,n)=>{note=n.trim();return ''});
+  const D=aiDates(aiNorm(src));let t=' '+D.t+' ';
+  const found=new Set(),take=(re,v)=>{t=t.replace(re,(m,a)=>{found.add(v);return a||' '})};
+  const B='(^|[\\s,.;:])',E='(?=$|[\\s,.;:])',rx=s=>new RegExp(B+'(?:'+s+')'+E,'g');
+  take(rx('сними|снять|убери|убрать|очисти\\S*|удали\\S*)(?: отметк\\S+'),'clear');
+  take(rx('не (?:был[аи]?|приш[а-я]+|явил\\S+)|отсутств\\S+|прогул\\S+|н[/]?б'),'a');
+  take(rx('опозда\\S+'),'l');
+  take(rx('болел[аи]?|болеет|болеют|заболел\\S*|(?:на )?больничн\\S+'),'s');
+  take(rx('был[аи]?|присутств\\S+|приш[а-я]+|явил\\S+'),'p');
+  return{t,D,found:[...found],note};
+}
+function aiPeople(t){
+  const names=cs().map(s=>({s,w:aiNorm(s.name).split(/\s+/).map(aiStem)}));
+  const gs=gcur().filter(g=>t.includes(aiNorm(g)));gs.forEach(g=>{t=t.split(aiNorm(g)).join(' ')});
+  const cut=t.search(/(^|\s)кроме(\s|$)/),inc=[],exc=[],unk=[],amb=[];
+  let cl=null,pos=0,at=0;
+  const flush=()=>{if(!cl)return;if(cl.m.length==1)(cut>=0&&cl.at>cut?exc:inc).push(cl.m[0]);else amb.push(cl.m.map(s=>s.name).join(' или '));cl=null};
+  for(const w of t.split(/([^a-zа-я0-9-]+)/)){
+    at=pos;pos+=w.length;
+    if(!w||/^[^a-zа-я0-9]+$/.test(w)){if(/[,;]/.test(w))flush();continue}
+    const st=aiStem(w),m=AIOK.test(w)?[]:names.filter(n=>n.w.includes(st)).map(n=>n.s);
+    if(!m.length){flush();if(!AIOK.test(w)&&w!='-')unk.push(w);continue}
+    const both=cl&&cl.m.filter(s=>m.includes(s));
+    if(both&&both.length)cl.m=both;else{flush();cl={m,at}}
+  }
+  flush();
+  return{inc,exc,unk,amb,gs,all:/(^|\s)(все|всех|всем)(\s|,|$)/.test(t)};
+}
+function aiRun(src,a){
+  const low=aiNorm(src),T={};tools(a).forEach(x=>T[x.name]=x.execute);
+  const d1=x=>fmt(x,{day:'numeric',month:'long'});
+  if(/что ты (умеешь|можешь)|^помощь|^help|^примеры/.test(low))return AIHELP;
+  const add=src.match(/^\s*(?:добавь|добавить)\s+(?:нового\s+)?(?:студента|студентку)\s+([^,]+)(?:,\s*(?:группа\s+)?([^,]+))?(?:,\s*(.+))?$/i);
+  if(add){if(cs().some(s=>aiNorm(s.name)==aiNorm(add[1])))return 'Такой студент уже есть.';T.add_student({name:add[1],group:add[2],org:add[3]});return 'Добавил: '+add[1].trim()+'.'}
+  const X=aiParse(src),D=X.D,W=aiPeople(X.t);
+  const ask=m=>{a.ask=true;return m};
+  if(W.amb.length)return ('Уточните, кто именно: '+W.amb.join('; ')+'. Напишите имя и фамилию.');
+  let who=W.inc;
+  if(!who.length&&W.gs.length)who=cs().filter(s=>W.gs.includes(s.group)&&!W.exc.includes(s));
+  const question=/\?\s*$/.test(src)||/(^|\s)(кто|сколько|покажи|статистика|посещаемость|отчет|что отмечено|какая|какой)(\s|$)/.test(low);
+  if(question){
+    const from=D.range?D.range[0]:D.list[0],to=D.range?D.range[1]:D.list[0];
+    const R=T.get_report({from,to}),sel=who.length?R.filter(r=>who.some(s=>s.id==r.id)):R;
+    const nm=L=>L.length?L.map(r=>'• '+r.name).join('\n'):'никого';
+    const per=from?d1(from)+(to!=from?' — '+d1(to):''):'вся практика';
+    if(/порог|допуск/.test(low))return 'Ниже '+P().th+'% ('+per+'):\n'+nm(sel.filter(r=>r.rate!=null&&r.rate<P().th).map(r=>({name:r.name+' — '+r.rate+'%'})));
+    const day=from&&from==to,M=ms(),mark=r=>((M[from]||{})[r.id]||{}).s;
+    if(/не отмечен/.test(low)){const d=from||iso(new Date());return 'Без отметки '+d1(d)+':\n'+nm(sel.filter(r=>!(M[d]||{})[r.id]))}
+    if(day&&X.found.length==1&&!who.length)return ST[X.found[0]]?ST[X.found[0]][0]+', '+d1(from)+':\n'+nm(sel.filter(r=>mark(r)==X.found[0])):AIHELP;
+    if(day&&!who.length)return d1(from)+':\n'+sel.map(r=>'• '+r.name+' — '+(mark(r)?ST[mark(r)][0].toLowerCase():'не отмечен')).join('\n');
+    if(W.unk.length&&!who.length)return 'Не понял «'+W.unk.join(', ')+'». Напишите «что ты умеешь».';
+    return per+':\n'+sel.map(r=>'• '+r.name+': был '+r.p+', опоздал '+r.l+', болел '+r.s+', не был '+r.a+' — '+rate(r.rate)).join('\n');
+  }
+  if(W.unk.length)return ('Не понял «'+W.unk.join(', ')+'», поэтому ничего не менял. Проверьте фамилию или напишите «что ты умеешь».');
+  if(X.found.length>1)return ask('В одной части два разных статуса. Разделите точкой с запятой: «Макаров был; Белов не был».');
+  if(!X.found.length)return ask('Какой статус поставить: был, опоздал, больничный, не был или снять отметку?');
+  const v=X.found[0],all=W.all&&!W.inc.length&&!W.gs.length;
+  if(!all&&!who.length)return ask('Кого отметить?');
+  if(!D.list.length)return ask('За какое число?');
+  let res=[];
+  if(D.range){const L=all?cs().filter(s=>!W.exc.includes(s)):who;L.forEach(s=>T.set_range({student:s.id,from:D.range[0],to:D.range[1],status:v,note:X.note||undefined}))}
+  else for(const d of D.list){
+    if(all)T.mark_day({date:d,status:v,except:W.exc.map(s=>s.id),only_unmarked:v!='clear'&&!/перезапиш|включая/.test(low)});
+    else res.push(...T.set_marks({marks:who.map(s=>({student:s.id,date:d,status:v,note:X.note||undefined}))}).errors);
+  }
+  return res.length?'Есть ошибки:\n'+[...new Set(res)].join('\n'):'Готово.';
+}
+function aiRules(t){
+  const ta=$('#ait');t=String(t!=null?t:(ta?ta.value:'')).trim();if(!t)return;
+  if(!S.pr.length){toast('Сначала создайте практику');return}
+  if(ta){ta.value='';ta.style.height='auto'}
+  chat.forEach(m=>{m.undo=null});chat.push({role:'user',content:t});
+  const a={role:'assistant',content:'',acts:[],added:[]},snap=JSON.stringify(ms()),pid=S.cur;chat.push(a);
+  if(/^(отмена|не надо|забудь)$/i.test(t)){aiWait='';a.content='Хорошо.'}
+  else try{
+    // Короткий ответ на уточняющий вопрос склеиваем с прошлой командой
+    const n=aiWait?aiParse(t):null,fresh=n&&n.found.length&&aiPeople(n.t).inc.length;
+    const full=aiWait&&!fresh&&t.split(/\s+/).length<=5&&!/\?|^(кто|что|сколько|покажи|добавь)/i.test(t)?aiWait+' '+t:t;
+    const parts=full.split(/;|\n|,?\s+а\s+(?=[А-ЯЁа-яё])/).filter(x=>x.trim());
+    const out=[];aiWait='';
+    for(const x of parts){a.ask=false;out.push(aiRun(x,a));if(a.ask){aiWait=x;break}}
+    a.content=[...new Set(out)].join('\n');
+  }catch(e){a.content='';a.err=e.message||'Не получилось выполнить.'}
+  if(a.acts.length||a.added.length)a.undo={snap,added:a.added,pid};
+  aiMsgs();
+}
 async function boot(){
-  try{const c=JSON.parse(localStorage.getItem('praktika-cache'));if(c&&c.pr&&c.pr.length){S=c;resetRf()}}catch(e){}
+  aiUI();
+  if(!EM)try{const c=JSON.parse(localStorage.getItem('praktika-cache'));if(c&&c.pr&&c.pr.length){S=c;resetRf()}}catch(e){}
   $('#tdy').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'});
   render();enter();setSync('load');
   try{DB=window.claude?await claude.use('db'):null}catch(e){DB=null}
