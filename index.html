@@ -271,6 +271,27 @@ table:not(.g) td{padding:13px 14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .ba{white-space:pre-line}
 #aiset[hidden]{display:none!important}
+
+.aip{width:min(420px,calc(100vw - 32px));height:min(640px,calc(100dvh - 112px));overflow:hidden}
+.aip header{align-items:center;gap:8px;padding:10px 10px 10px 16px;flex:none}
+.aip header b{flex:1}
+.aicfg{height:34px;padding:0 12px;border:1px solid var(--ln);background:none;color:var(--ink);cursor:pointer;font-size:13px}
+.aim{min-height:0;gap:12px}
+.aim>*{flex:none}
+.aim .ut{align-self:flex-start}
+.aic{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aic[hidden]{display:none}
+.aic button{color:var(--ink);line-height:1.3}
+.aif{flex:none;align-items:flex-end}
+.aif textarea,.aif .btn{height:44px}
+#aiset{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+#aiset label{display:grid;gap:6px;font-size:13px}
+#aiset input{width:100%;height:42px;padding:0 10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink)}
+#aiset small{color:var(--mu);line-height:1.5}
+.aip.cfg .aim,.aip.cfg .aic,.aip.cfg .aif{display:none}
+.accb{border:1px solid currentColor;background:none;color:inherit;padding:6px 10px;font-size:12px;cursor:pointer;max-width:100%;flex:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:860px){#ai{bottom:calc(112px + env(safe-area-inset-bottom,0px))}.brandw .tdy{display:none}.accb{position:absolute;right:12px;top:8px;max-width:55%}}
+@media (max-width:860px){.aip{width:100%;height:100dvh;border:0;z-index:30;padding-top:env(safe-area-inset-top,0px)}}
 </style>
 </head>
 <body>
@@ -285,7 +306,7 @@ table:not(.g) td{padding:13px 14px}
 <div id="layer"></div>
 <div id="ai"></div>
 <script id="app-js">
-const K='praktika-v2';
+let K='praktika-v2';
 const ST={p:['Был','--p','+'],l:['Опоздал','--l','о'],s:['Больничный','--s','б'],a:['Не был','--a','н']};
 const TABS=[['cal','Календарь'],['stu','Студенты'],['stats','Статистика'],['rep','Отчёт'],['set','Настройки']];
 const pad=n=>String(n).padStart(2,'0');
@@ -503,7 +524,7 @@ const A={
   aiclose:()=>{chatOpen=false;const p=$('.aip');if(p)p.hidden=true},
   aisend:()=>aiSend(),
   aichip:e=>aiSend(e.dataset.t),
-  aiset:()=>{const e=$('#aiset');e.hidden=!e.hidden},
+  aiset:()=>{const e=$('#aiset');e.hidden=!e.hidden;$('.aip').classList.toggle('cfg',!e.hidden);$('.aicfg').textContent=e.hidden?'Настройки':'К чату'},
   aisave:()=>aiSaveKey(),
   aiundo:e=>{
     if(AIB)return;
@@ -713,14 +734,22 @@ async function aiSend(t){
   AIB=false;if(a.acts.length||a.added.length)a.undo={snap,added:a.added,pid};
   aiMsgs();
 }
-function aiSaveKey(){
+function aiStore(){
   AIKEY=$('#aikey').value.trim();AIMODEL=$('#aimodel').value.trim()||'openrouter/free';
-  try{localStorage.setItem('praktika-ai-key',AIKEY);localStorage.setItem('praktika-ai-model',AIMODEL)}catch(e){}
-  $('#aiset').hidden=true;toast(AIKEY?'ИИ подключён':'ИИ отключён, работают простые команды');
+  const id=ME?ME.login:'';let ok=true;
+  try{localStorage.setItem('praktika-ai-key-'+id,AIKEY);localStorage.setItem('praktika-ai-model-'+id,AIMODEL)}catch(e){ok=false}
+  $('#aistat').textContent=!ok?'Браузер не даёт сохранить ключ. Проверьте, что это не режим инкогнито.':AIKEY?'Ключ сохранён для этого аккаунта':'Ключ не задан';
+  return ok;
 }
+function aiSaveKey(){
+  if(!aiStore())return;
+  $('#aiset').hidden=true;$('.aip').classList.remove('cfg');$('.aicfg').textContent='Настройки';
+  toast(AIKEY?'ИИ подключён':'ИИ отключён, работают простые команды');
+}
+document.addEventListener('input',e=>{if(e.target.id=='aikey'||e.target.id=='aimodel')aiStore()});
 function aiUI(){
   const h=$('#ai');if(!h)return;
-  h.innerHTML=`<button class="aib" data-a="aiopen">Ассистент</button><section class="aip" ${chatOpen?'':'hidden'} role="dialog" aria-label="Ассистент"><header><b>Ассистент</b><span>ставит отметки и считает посещаемость по вашей просьбе</span><button class="btn" data-a="aiset">Настроить ИИ</button><button class="x" data-a="aiclose" aria-label="Закрыть">×</button></header><div id="aiset" hidden style="padding:12px;display:grid;gap:8px;border-bottom:1px solid var(--ln)"><label>Ключ OpenRouter (openrouter.ai/keys)<input id="aikey" type="password" value="${esc(AIKEY)}" style="width:100%"></label><label>Модель<input id="aimodel" value="${esc(AIMODEL)}" style="width:100%"></label><small>С ключом сообщения и ФИО студентов уходят в OpenRouter и провайдеру модели.</small><button class="btn solid" data-a="aisave">Сохранить</button></div><div class="aim" id="aim"></div><div class="aic" id="aic">${AISUG.map(t=>`<button data-a="aichip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="aif"><textarea id="ait" rows="1" placeholder="Например: Илья болел с 14 по 16 декабря"></textarea><button class="btn solid" id="aisend" data-a="aisend">Отправить</button></div></section>`;
+  h.innerHTML=`<button class="aib" data-a="aiopen">Ассистент</button><section class="aip" ${chatOpen?'':'hidden'} role="dialog" aria-label="Ассистент"><header><b>Ассистент</b><button class="aicfg" data-a="aiset">Настройки</button><button class="x" data-a="aiclose" aria-label="Закрыть">×</button></header><div id="aiset" hidden><label>Ключ OpenRouter (openrouter.ai/keys)<input id="aikey" type="password" value="${esc(AIKEY)}" style="width:100%"></label><label>Модель<input id="aimodel" value="${esc(AIMODEL)}" style="width:100%"></label><small id="aistat">${AIKEY?'Ключ сохранён для этого аккаунта':'Ключ не задан'}</small><small>С ключом сообщения и ФИО студентов уходят в OpenRouter и провайдеру модели.</small><button class="btn solid" data-a="aisave">Сохранить</button></div><div class="aim" id="aim"></div><div class="aic" id="aic">${AISUG.map(t=>`<button data-a="aichip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="aif"><textarea id="ait" rows="1" placeholder="Напишите команду"></textarea><button class="btn solid" id="aisend" data-a="aisend">Отправить</button></div></section>`;
   aiMsgs();
 }
 function aiMsgs(){
@@ -848,15 +877,95 @@ function aiRules(t){
   if(a.acts.length||a.added.length)a.undo={snap,added:a.added,pid};
   aiMsgs();
 }
+/* ---------- Аккаунты (хранятся в этом браузере) ---------- */
+let ME=null;
+const users=()=>{try{return JSON.parse(localStorage.getItem('praktika-users'))||[]}catch(e){return[]}};
+const putUsers=u=>localStorage.setItem('praktika-users',JSON.stringify(u));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function mkHash(pw,salt){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:150000,salt:new TextEncoder().encode(salt)},k,256));
+}
+async function mkUser(login,pw){
+  login=login.trim().toLowerCase();
+  if(!/^[a-zа-я0-9_.-]{3,30}$/.test(login))throw new Error('Логин: 3–30 букв или цифр без пробелов');
+  if(pw.length<5)throw new Error('Пароль: минимум 5 символов');
+  if(users().some(u=>u.login==login))throw new Error('Такой логин уже есть');
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),hash=await mkHash(pw,salt);
+  const list=users(),taken=list.some(u=>(u.k||K)==K);
+  const u={login,salt,hash,k:taken?'praktika-u-'+login:K};putUsers([...list,u]);return u;
+}
+const inp=(id,ph,type)=>`<input id="${id}" placeholder="${ph}" type="${type||'text'}" autocapitalize="off" style="width:100%;padding:10px">`;
+function box(id,html){const d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);overflow:auto;padding:24px';d.innerHTML=`<div class="panel" style="max-width:380px;margin:40px auto;padding:24px;display:grid;gap:10px">${html}</div>`;document.body.appendChild(d);return d}
+async function authGate(){
+  // старый аккаунт admin/admin из прошлой версии убираем, его журнал достанется первому зарегистрированному
+  const old=users().find(u=>u.login=='admin');
+  if(old&&await mkHash('admin',old.salt)==old.hash)putUsers(users().filter(u=>u!=old&&u.login!='admin'));
+  let s=null;try{s=sessionStorage.getItem('praktika-session')}catch(e){}
+  ME=users().find(u=>u.login==s);if(ME)return;
+  const d=box('gate','');let reg=!users().length;
+  await new Promise(done=>{
+    const draw=()=>{
+      const tab=(on,m,t)=>`<button type="button" class="btn${on?' solid':''}" data-m="${m}">${t}</button>`;
+      d.firstChild.innerHTML=`<h1>Практика</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${tab(!reg,'in','Вход')}${tab(reg,'up','Регистрация')}</div>${inp('glogin','Логин')}${inp('gpass','Пароль','password')}${reg?inp('gpass2','Повторите пароль','password'):''}<div id="gerr" role="alert" style="color:var(--a)"></div><button type="button" class="btn solid" id="ggo">${reg?'Создать аккаунт':'Войти'}</button>`;
+    };
+    const go=async()=>{
+      const v=i=>d.querySelector('#'+i).value,login=v('glogin').trim().toLowerCase();
+      try{
+        let u;
+        if(reg){if(v('gpass')!=v('gpass2'))throw new Error('Пароли не совпадают');u=await mkUser(login,v('gpass'))}
+        else{u=users().find(x=>x.login==login);if(!u||await mkHash(v('gpass'),u.salt)!=u.hash)throw new Error('Неверный логин или пароль')}
+        ME=u;sessionStorage.setItem('praktika-session',u.login);d.remove();done();
+      }catch(e){d.querySelector('#gerr').textContent=e.message}
+    };
+    d.onclick=e=>{const m=e.target.dataset.m;if(m){reg=m=='up';draw()}else if(e.target.id=='ggo')go()};
+    d.onkeydown=e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'){e.preventDefault();go()}};
+    draw();
+  });
+}
+function accountUI(){
+  const b=document.createElement('button');b.className='accb';b.textContent='Аккаунт: '+ME.login;b.setAttribute('aria-label','Аккаунт '+ME.login);
+  b.onclick=accountOpen;document.querySelector('.brandw').after(b);
+}
+function accountOpen(){
+  const d=box('acc',`<h2>Аккаунт: ${esc(ME.login)}</h2>${inp('pold','Старый пароль','password')}${inp('pnew','Новый пароль','password')}<button class="btn" data-x="pw">Сменить пароль</button><h3>Резервная копия</h3><button class="btn" data-x="save">Скачать</button><label>Загрузить из файла <input type="file" id="bk" accept=".json"></label><div id="aerr" role="status"></div><button class="btn solid" data-x="out">Выйти</button><button class="btn" data-x="del">Удалить аккаунт</button><button class="btn" data-x="close">Закрыть</button>`);
+  const v=id=>d.querySelector('#'+id).value,say=t=>d.querySelector('#aerr').textContent=t;
+  d.onclick=async e=>{
+    const t=e.target.closest('[data-x]');if(!t)return;const x=t.dataset.x;
+    try{
+      if(x=='close')d.remove();
+      if(x=='out'){sessionStorage.removeItem('praktika-session');location.reload()}
+      if(x=='pw'){
+        if(await mkHash(v('pold'),ME.salt)!=ME.hash)throw new Error('Старый пароль неверный');
+        if(v('pnew').length<5)throw new Error('Пароль: минимум 5 символов');
+        ME.hash=await mkHash(v('pnew'),ME.salt);putUsers(users().map(u=>u.login==ME.login?ME:u));say('Пароль изменён');
+      }
+      if(x=='del'){
+        if(t.textContent!='Удалить вместе с журналом?'){t.textContent='Удалить вместе с журналом?';return}
+        putUsers(users().filter(q=>q.login!=ME.login));
+        [K,'praktika-ai-key-'+ME.login,'praktika-ai-model-'+ME.login].concat(ME.login&&(ME.k||'praktika-v2')=='praktika-v2'?['praktika-v1','praktika-cache']:[]).forEach(k=>localStorage.removeItem(k));
+        sessionStorage.removeItem('praktika-session');location.reload();
+      }
+      if(x=='save'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download='praktika-'+ME.login+'.json';l.click()}
+    }catch(err){say(err.message)}
+  };
+  d.querySelector('#bk').onchange=async e=>{
+    try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.pr)||!Array.isArray(n.students)||!n.marks)throw 0;
+      localStorage.setItem(K,JSON.stringify(n));location.reload()}catch(x){say('Это не файл резервной копии')}
+  };
+}
 async function boot(){
+  if(!EM){
+    try{await authGate()}catch(e){box('gate','<h2>Вход не работает</h2><p>Откройте файл в обычном окне Chrome, Edge, Firefox или Safari.</p>');return}
+    if(ME.k)K=ME.k;
+    AIKEY=aiGet('praktika-ai-key-'+ME.login,'');AIMODEL=aiGet('praktika-ai-model-'+ME.login,'openrouter/free');
+    accountUI();
+  }
   aiUI();
-  if(!EM)try{const c=JSON.parse(localStorage.getItem('praktika-cache'));if(c&&c.pr&&c.pr.length){S=c;resetRf()}}catch(e){}
   $('#tdy').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'});
-  render();enter();setSync('load');
-  try{DB=window.claude?await claude.use('db'):null}catch(e){DB=null}
-  if(!DB){mode='local';const l=loadLocal();S=l||seed();demo=!l;resetRf();setSync('local');render();enter();return}
-  tm=setTimeout(()=>{if(mode!=='cloud')setSync('off')},10000);
-  sub('pr');sub('st');sub('mk');
+  mode='local';
+  const own=EM||!ME.k||ME.k=='praktika-v2',l=own||localStorage.getItem(K)?loadLocal():null;
+  S=l||(own?seed():{pr:[],cur:null,students:[],marks:{}});demo=!l&&!!own;resetRf();setSync('local');render();enter();
 }
 boot();
 </script>
